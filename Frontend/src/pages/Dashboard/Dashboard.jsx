@@ -1,27 +1,53 @@
+import { useEffect, useState } from "react";
+
 import Navbar from "../../components/Navbar";
 import Sidebar from "../../components/Sidebar";
 import SummaryCards from "../../components/SummaryCards";
-import ExpenseList from "../../components/ExpenseList";
 import AddExpense from "../../components/AddExpense";
+import ExpenseList from "../../components/ExpenseList";
 import ChartSection from "../../components/ChartSection";
 
+import "../../styles/Dashboard.css";
+
 function Dashboard() {
+
+  const [user, setUser] = useState("");
+
+  useEffect(() => {
+    const loggedUser = JSON.parse(localStorage.getItem("user"));
+
+    if (loggedUser) {
+      setUser(loggedUser.name);
+    }
+  }, []);
+
   return (
-    <div style={{ display: "flex" }}>
+    <div className="dashboard-layout">
+
       <Sidebar />
 
-      <div style={{ flex: 1 }}>
+      <div className="dashboard-content">
+
         <Navbar />
 
-        <div style={{ padding: "30px" }}>
-          <h1>Dashboard</h1>
+        <main className="dashboard-main">
+
+          <h1 className="dashboard-title">
+            Welcome, {user} 👋
+          </h1>
 
           <SummaryCards />
+
           <AddExpense />
+
           <ExpenseList />
+
           <ChartSection />
-        </div>
+
+        </main>
+
       </div>
+
     </div>
   );
 }

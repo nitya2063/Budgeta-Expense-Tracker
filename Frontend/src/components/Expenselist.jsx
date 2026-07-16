@@ -1,59 +1,146 @@
+import { useEffect, useState } from "react";
 import "../styles/ExpenseList.css";
 
+import {
+  getTransactions,
+  deleteTransaction,
+} from "../services/transactionService";
+
+
 function ExpenseList() {
-  const transactions = [
-    {
-      id: 1,
-      title: "Groceries",
-      amount: 2500,
-      category: "Food",
-    },
-    {
-      id: 2,
-      title: "Netflix",
-      amount: 800,
-      category: "Entertainment",
-    },
-    {
-      id: 3,
-      title: "Taxi",
-      amount: 450,
-      category: "Transport",
-    },
-  ];
+
+  const [transactions, setTransactions] = useState([]);
+
+
+  // Get all transactions
+  const loadTransactions = async () => {
+    try {
+
+      const data = await getTransactions();
+
+      console.log("API DATA:", data);
+
+      setTransactions(data);
+
+    } catch (error) {
+
+      console.log(
+        "GET TRANSACTION ERROR:",
+        error.response?.data || error.message
+      );
+
+    }
+  };
+
+
+  useEffect(() => {
+
+    loadTransactions();
+
+  }, []);
+
+
+
+  // Delete transaction
+  const handleDelete = async (id) => {
+
+    try {
+
+      await deleteTransaction(id);
+
+      alert("Transaction Deleted Successfully");
+
+      loadTransactions();
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+  };
+
+
 
   return (
+
     <div className="expense-container">
+
       <h2>Recent Transactions</h2>
 
-      <table className="expense-table">
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Category</th>
-            <th>Amount (Rs.)</th>
-            <th>Action</th>
-          </tr>
-        </thead>
 
-        <tbody>
-          {transactions.map((item) => (
-            <tr key={item.id}>
-              <td>{item.title}</td>
-              <td>{item.category}</td>
-              <td>{item.amount}</td>
-              <td>
-                <button>Edit</button>
-                <button style={{ marginLeft: "10px" }}>
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {
+        transactions.length === 0 ? (
+
+          <h3>No Transactions Found</h3>
+
+        ) : (
+
+          <table className="expense-table">
+
+            <thead>
+
+              <tr>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              {
+                transactions.map((item)=>(
+
+                  <tr key={item._id}>
+
+                    <td>
+                      {item.description}
+                    </td>
+
+
+                    <td>
+                      {item.category}
+                    </td>
+
+
+                    <td>
+                      Rs. {item.amount}
+                    </td>
+
+
+                    <td>
+
+                      <button
+                        onClick={() => handleDelete(item._id)}
+                      >
+                        Delete
+                      </button>
+
+                    </td>
+
+
+                  </tr>
+
+                ))
+              }
+
+            </tbody>
+
+          </table>
+
+        )
+      }
+
+
     </div>
+
   );
+
 }
+
 
 export default ExpenseList;
